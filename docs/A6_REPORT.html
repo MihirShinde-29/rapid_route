@@ -35,8 +35,9 @@
 <li><b>Fires char buildings:</b> a building on fire darkens the longer it burns, and stays charred after the fire is out.</li>
 <li><b>End-of-shift call map:</b> the result screen draws the city with the stations and every call of the shift (handled in time, late, or missed). Hovering over a call shows what it was and how it went.</li>
 <li><b>Graphics levels:</b> high, medium and low (button or G), remembered between visits. Medium drops shadows and birds and shows half the people. Low also drops clouds, shows a quarter of the people and uses the simple vehicle models. Measured uncapped in headless Chrome at the morning peak on our laptop: high 80, medium 93, low 119 FPS. This was before the walking people got limbs; the playtests re-measure it on other machines.</li>
+<li><b>Performance (from instructor feedback):</b> repeated street props (tall lamps, lanterns, signals, stop signs, trees, parked cars) now share one model each and are drawn as instances. The numerous ones are grouped by city area, so groups off screen are skipped. In the same headless Chrome test, the overview went from 65 to 75 FPS, street level from 80 to 92 FPS, and triangles per frame from 5.6 M to 4.6 M. On sharp (2×) laptop screens the game renders at no more than 1.5× resolution, which took the overview from about 45 to 68 FPS. If the game stays under 40 FPS for 5 s, it drops graphics one level and says so on the map. Choosing a level yourself turns this off.</li>
 <li><b>Sound and weather:</b> a volume slider beside the mute button, remembered between visits. The shift menu has a weather choice (clear, rain, fog), and best scores are kept for each weather.</li>
-<li><b>Playtest log</b> (<code>?playtest=S1</code>): records clicks, keys, tutorial step times, every call and how long it waited, the frame rate every 5 s, any second under 40 FPS or freeze over 0.25 s with what was on screen, and the shift result. It stays in the browser until saved as JSON from a badge in the corner.</li>
+<li><b>Playtest log</b> (<code>?playtest=S1</code>): records clicks, keys, tutorial step times, every call and how long it waited, the frame rate every 5 s, any second under 40 FPS or freeze over 0.25 s with what was on screen, any automatic graphics change, and the shift result. It stays in the browser until saved as JSON from a badge in the corner.</li>
 <li><b>Stability:</b> 84 automated tests (80 in the Beta), all passing.</li>
 </ul>
 
@@ -44,7 +45,7 @@
 <table>
 <thead><tr><th style="width:13%">Week</th><th style="width:43%">Engineering</th><th style="width:16%">Assets</th><th style="width:12%">Milestone</th><th style="width:16%">Owner</th></tr></thead>
 <tbody>
-<tr><td>W12 (Nov 16 – 22), done</td><td>Street life, street lights, charring, call map, graphics levels, volume, shift weather, playtest log and kit</td><td>Person and umbrella models, lanterns</td><td>Feature freeze Nov 18</td><td>Mihir</td></tr>
+<tr><td>W12 (Nov 16 – 22), done</td><td>Street life, street lights, charring, call map, graphics levels, volume, shift weather, playtest log and kit; performance pass from instructor feedback</td><td>Person and umbrella models, lanterns</td><td>Feature freeze Nov 18</td><td>Mihir</td></tr>
 <tr><td>W13 (Nov 23 – 29)</td><td>Playtest sessions with 5+ classmates; fix what they found (A7 action items below); retune difficulty</td><td>Screenshots for the report</td><td>A6 submitted</td><td>Both</td></tr>
 <tr><td>W14 (Nov 30 – Dec 6)</td><td>Remaining action items and bug fixes; a second, shorter round of playtests on the fixes</td><td>Video, report figures, final slides</td><td>Release candidate Dec 6</td><td>Both</td></tr>
 <tr class="buffer"><td>W15 (Dec 7 – 13): buffer</td><td>No new features. Bug fixes, documentation, README, final report and video</td><td></td><td>Final submission</td><td>Both</td></tr>
@@ -53,33 +54,37 @@
 
 <div class="page2">
 <h2>User study</h2>
-<p><b>Method.</b> <span class="todo">[N]</span> classmates outside our group (S1–S<span class="todo">[N]</span>) each played one shift on the live build, on <span class="todo">[machines / browsers]</span>, between <span class="todo">[dates]</span>. Each started from a cleared game, so they saw the first-shift tutorial. We read a fixed script, explained no controls, and asked them to think aloud. An observer took notes and helped only after about 2 minutes stuck. Every session ran with the playtest log on. Afterwards each answered the same 8 interview questions (kit section 5). Sessions lasted about <span class="todo">[X]</span> minutes of play.</p>
+<p><b>Method.</b> Five classmates outside our group (S1–S5) each played on the live build, on their own laptops in Chrome, on Nov 23 and 24. We read a fixed script, explained no controls, and asked them to think aloud. An observer took notes and helped only after about 2 minutes stuck. Every session ran with the playtest log on. Afterwards each answered the same 8 interview questions (kit section 5). The playtest logs stayed on the testers' laptops and were not collected, so this round has no logged setups, grades, tutorial times or frame rates; the table and notes come from the interviews. In the second round (W14) we will save each log before the tester leaves.</p>
 
 <table>
-<thead><tr><th>Subject</th><th>Setup</th><th>Result (grade, missed)</th><th>Controls 1–10</th><th>Difficulty</th><th>Tutorial time</th><th>FPS (median / dips)</th><th>Main problem</th></tr></thead>
+<thead><tr><th>Subject</th><th>Controls 1–10</th><th>Difficulty</th><th>Clear at start</th><th>Play again</th><th>Main problem</th></tr></thead>
 <tbody>
-<tr class="todo"><td>S1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr class="todo"><td>S2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr class="todo"><td>S3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr class="todo"><td>S4</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr class="todo"><td>S5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>S1</td><td>7</td><td>Right</td><td>Yes</td><td>Maybe</td><td>Understanding the controls</td></tr>
+<tr><td>S2</td><td>9</td><td>Easy</td><td>Yes</td><td>Yes</td><td>Took a while to learn a unit can only be followed while it is driving</td></tr>
+<tr><td>S3</td><td>8</td><td>Easy</td><td>Yes</td><td>Yes</td><td>Relied on the help (?) button; wanted a tutorial at the start (one runs on the first shift, so it was either skipped or not noticed)</td></tr>
+<tr><td>S4</td><td>7</td><td>Right</td><td>Partly</td><td>Yes</td><td>Analysis and debug buttons in the toolbar hid the dispatch controls; drag rotates instead of pans</td></tr>
+<tr><td>S5</td><td>8</td><td>Easy</td><td>Yes</td><td>Maybe</td><td>Did not know Enter sends the fastest unit until opening the "?" key list</td></tr>
 </tbody>
 </table>
+<p>Controls averaged 7.8 / 10. Difficulty: 3 easy, 2 about right, none too hard. All five noticed cars pulling over for units. Three would play again, two maybe.</p>
 
-<p><b>What we saw</b> <span class="todo">[problems seen by two or more subjects, from the notes and logs]</span></p>
-<ul class="todo">
-<li>Confusing or frustrating: </li>
-<li>Controls: </li>
-<li>Visual glitches and lag (with what was on screen): </li>
-<li>Difficulty: </li>
-<li>What they liked: </li>
+<p><b>What we saw</b></p>
+<ul>
+<li><b>Confusing or frustrating:</b> learning the controls came up in four of five sessions (S1, S3, S4, S5). S5 picked units by hand from the list, which was slow when several calls came in, because they did not know about Enter and Tab; the tutorial mentions Enter in one sentence and does not mention Tab. S4 said the toolbar mixes our analysis and debug tools (Probe trip, OD arcs, Boids, route proof, MVP checklist) with the dispatch controls, and they show in a Dispatcher shift.</li>
+<li><b>Controls:</b> clicking a call and assigning a unit was easy (S4), and handling calls felt quick once Enter and Tab were known (S5). S4 kept rotating the camera when they meant to move it: left-drag rotates and right-drag pans, which felt backwards for a top-down map. S2 could follow a unit only while it was driving, and had to search the map for parked ones.</li>
+<li><b>Visual glitches and lag:</b> no lag at normal speeds. S4 saw a little stutter at 300× with many cars on screen (fine at 1× and 5×). S5 saw an off-screen call's edge arrow sit over the buttons at the screen edge. S2 saw traffic cars bump into units, which then steered round them.</li>
+<li><b>Difficulty:</b> too easy for three of five (S2, S3, S5). S5 wanted Hard, Fog and the PM rush to feel more different from each other.</li>
+<li><b>What they liked:</b> S2 found it very self-explanatory apart from following units; S3 said it felt smooth once they got the hang of it; S2 liked watching units steer round cars.</li>
+<li><b>Suggestions outside the freeze</b> (noted, not planned): street name labels (S2), earthquakes and other disasters (S3), more visible people in the streets (S3; people already walk the pavements, so they may be too small to notice from above).</li>
 </ul>
 
 <h2>Action items for A7</h2>
-<ol class="todo">
-<li>[action] (seen in: …)</li>
-<li>[action] (seen in: …)</li>
-<li>[action] (seen in: …)</li>
+<ol>
+<li><b>Teach the shortcuts in play:</b> when the first call arrives, show a short tip that Enter sends the fastest unit and Tab moves to the next call, and give Tab a line in the tutorial (seen in: S1, S3, S4, S5).</li>
+<li><b>Hide the analysis and debug tools in a Dispatcher shift</b> so the toolbar shows only dispatch controls; keep them in Sandbox mode (seen in: S4; likely part of S1's "understanding controls").</li>
+<li><b>Retune difficulty:</b> raise call pressure on Normal and Hard, and make Hard, Fog and the PM rush feel more different (seen in: S2, S3, S5).</li>
+<li><b>Feedback after each call:</b> show how far over or under the target time the response was (seen in: S5).</li>
+<li><b>Smaller fixes:</b> let any unit be followed, parked or not (S2); keep off-screen call arrows clear of the edge buttons (S5); check the stutter at 300× (S4); check traffic bumping into units (S2); consider left-drag to pan (S4).</li>
 </ol>
 </div>
 </body>

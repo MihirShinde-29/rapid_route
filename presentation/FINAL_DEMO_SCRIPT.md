@@ -14,8 +14,11 @@ Play the demo as a recorded video and talk over it. Keep the live site open in a
 ## Recording setup
 
 - Live site in Chrome, maximised, F11 for full screen, other tabs closed. Graphics **high**, volume about 80%.
-- Recorder: **Win+Alt+R** (Xbox Game Bar) starts and stops a recording with sound; clips go to `Videos\Captures`. The Snipping Tool (**Win+Shift+R**) also works; turn its sound on.
-- Record at **5×** (key 2). Use 60× (key 4) to skip waiting, and cut those parts later.
+- Record the **whole screen**, not the window: open drop-down lists are separate pop-ups that a window recording (Xbox Game Bar, Win+Alt+R) misses.
+  - Snipping Tool: **Win+Shift+R**, choose full screen, turn sound on (speaker icon), Start. Clips go to `Videos\Screen Recordings`.
+  - Or OBS Studio: Sources, +, Display Capture; keep Desktop Audio on; Start Recording.
+- Speed keys: **1** = 1×, **2** = 2×, **3** = 5×, **4** = 20×, **5** = 60×, **6** = 300×.
+- Record at **5×** (key 3), and at **2×** (key 2) for ride-alongs. Use 60× (key 5) to skip waiting, and cut those parts later.
 - Aim for about 2 min 30 s of finished video.
 
 Record in three sessions, each set up for its shots, rather than one long take.
@@ -25,12 +28,11 @@ Record in three sessions, each set up for its shots, rather than one long take.
 1. Console (F12): `localStorage.removeItem('dispatch.tutorialDone')`, then reload, so the tutorial shows.
 2. Shot 1: before starting, drag to rotate and scroll to zoom over the city for 10 s.
 3. Shot 2: Dispatcher, AM rush, Normal, Clear, then **Start shift** (the page reloads at 7:00).
-4. Shot 3: at the chime, click the call in the list (the Enter/Tab tip appears), then press **Enter**.
-5. Shot 4: press **F** to ride along until cars pull over ahead (about 15 s); **Esc** to come back.
-6. Shot 5: wait for a crash or fire call ("0/2"); click it and press **Enter** twice; show "2/2 arrived".
-7. Shot 6: when a call is off screen, click its arrow at the map edge; the camera moves there.
-8. Shot 7: press **C** to cycle the coverage map, then C until it is off.
-9. Shot 11: press **End shift**; on the call map, hover over 2 or 3 calls.
+4. Shots 3 and 4 in one take: at the chime, click the call in the list (the Enter/Tab tip appears), press **2** for 2×, press **Enter**, then **F** at once to ride along. Stay until cars pull over and a junction is held (about 20 s); **Esc**, then **3** for 5×. A call on the far side of the map from the stations gives a longer ride.
+5. Shot 5: wait for a crash or fire call ("0/2"); click it and press **Enter** twice; show "2/2 arrived".
+6. Shot 6: when a call is off screen, click its arrow at the map edge; the camera moves there.
+7. Shot 7: press **C** to cycle the coverage map, then C until it is off.
+8. Shot 11: press **End shift**; on the call map, hover over 2 or 3 calls.
 
 Calls are random. If a two-unit or off-screen call is slow to come, record it in Session B instead.
 
@@ -39,8 +41,8 @@ Calls are random. If a two-unit or off-screen call is slow to come, record it in
 Sandbox lets you place calls; the nearest unit goes by itself.
 
 1. Sandbox, PM rush, Clear, then Start (16:30).
-2. Shot 10: open **Tools ▾**, choose **Fire call**, press **Place on map**, click a building. Zoom in and record the fire and the engines arriving; speed up (key 4) until it is out; record the charred building.
-3. Shot 8: at 60× (key 4) run to about 18:15, then back to 5× (key 2). Zoom in on a street and record from about 18:20 to 18:50: the lanterns come on one by one and people walk by.
+2. Shot 10: open **Tools ▾**, choose **Fire call**, press **Place on map**, click a building. Zoom in and record the fire and the engines arriving; speed up (key 5) until it is out; record the charred building.
+3. Shot 8: at 60× (key 5) run to about 18:15, then back to 5× (key 3). Zoom in on a street and record from about 18:20 to 18:50: the lanterns come on one by one and people walk by.
 
 **Session C: Weather (shot 9)**
 
@@ -48,7 +50,7 @@ In the same Sandbox, zoom in on a busy street. Press **W** for rain (umbrellas, 
 
 **Joining the clips**
 
-Open Clipchamp (built into Windows 11), drag in the clips, and order them A1–A7, B8, C9, B10, A11. Trim each to the shot list lengths, speed slow parts 2–4× (right-click, Speed), and export at 1080p. Give the voice-over live during the talk.
+Open Clipchamp (built into Windows 11), drag in the clips, and order them A1, A2, A3–4, A5–A7, B8, C9, B10, A11. Trim each to the shot list lengths, speed slow parts 2–4× (right-click, Speed), and export at 1080p. Give the voice-over live during the talk.
 
 ## Shot list
 
@@ -56,8 +58,7 @@ Open Clipchamp (built into Windows 11), drag in the clips, and order them A1–A
 |---|---|---|---|
 | 1 | 10 s | The city from above at the AM rush, traffic moving | "This is Dispatch: a city with live traffic, and you run its emergency dispatch centre." |
 | 2 | 15 s | Shift menu: mode, shift, difficulty, weather; press Start shift | "You pick the shift, the difficulty and the weather." |
-| 3 | 20 s | A call comes in with a chime; click it; the unit list sorted by arrival time; press Enter | "Calls come in live. The fastest free unit is at the top, and Enter sends it." |
-| 4 | 15 s | Press F to ride along behind the unit; cars pulling over ahead | "With the siren on, traffic pulls over and junctions are held for the unit." (Leads into challenge 1.) |
+| 3–4 | 35 s | A call comes in with a chime; click it; the unit list sorted by arrival time; 2×, Enter, then F to ride along; cars pulling over ahead | "Calls come in live. The fastest free unit is at the top, and Enter sends it. With the siren on, traffic pulls over and junctions are held for the unit." (Leads into challenge 1.) |
 | 5 | 15 s | A crash or fire call showing "1/2 arrived"; send the second unit | "Crashes and fires need two units." |
 | 6 | 10 s | An off-screen call: the edge arrow; click it; the camera moves there | "Calls off screen are never lost." |
 | 7 | 10 s | Coverage map (C) | "The coverage map shows where your units can reach in time." |

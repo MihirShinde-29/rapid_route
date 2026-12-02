@@ -1281,6 +1281,37 @@ export class TrafficModel {
   }
 
   // Centre-of-car pose for rendering.
+  // Drawing between steps. The model moves in FIXED_DT steps, so at 1x a car would only move
+  // 10 times a second on screen. The frame loop takes a snapshot of every pose before the last
+  // step of a frame and sets drawAlpha to the share of the next step already elapsed; drawPose
+  // places each car that far between the two. Only for drawing: the model itself uses pose().
+  drawAlpha = 1;
+  private prevPose = new Map<Vehicle, Pose>();
+  snapshotPoses(): void {
+    this.prevPose.clear();
+    for (const veh of this.vehicles) this.prevPose.set(veh, this.pose(veh));
+  }
+  drawPose(veh: Vehicle): Pose {
+    const p = this.pose(veh);
+    const q = this.prevPose.get(veh);
+    const a = this.drawAlpha;
+    if (!q || a >= 1) return p;
+    const dx = p.x - q.x;
+    const dy = p.y - q.y;
+    if (dx * dx + dy * dy > 100) return p; // more than 10 m in one step: a jump, not driving
+    let hx = q.hx + (p.hx - q.hx) * a;
+    let hy = q.hy + (p.hy - q.hy) * a;
+    const h = Math.hypot(hx, hy);
+    if (h < 1e-6) {
+      hx = p.hx;
+      hy = p.hy;
+    } else {
+      hx /= h;
+      hy /= h;
+    }
+    return { x: q.x + dx * a, y: q.y + dy * a, hx, hy };
+  }
+
   pose(veh: Vehicle): Pose {
     const centre = veh.pos - veh.len / 2;
     if (veh.conn) {

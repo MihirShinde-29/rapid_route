@@ -133,7 +133,7 @@ startDispatchBtn.onclick = () => {
   paused = false;
   pauseBtn.disabled = false;
   pauseBtn.textContent = 'Pause';
-  speedSel.value = '5'; // 5x by default in both modes (a 2-hour shift takes 24 real minutes); 1-5 keys change it
+  speedSel.value = '5'; // 5x by default in both modes (a 2-hour shift takes 24 real minutes); 1-6 keys change it
   endDispatchBtn.textContent = modeValue === 'sandbox' ? 'End session' : 'End shift';
   $('dispatchMenu').hidden = true;
   $('dispatchActive').hidden = modeValue === 'sandbox';
@@ -316,7 +316,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     return;
   }
-  if (!inControl && /^[1-5]$/.test(e.key)) {
+  if (!inControl && /^[1-6]$/.test(e.key)) {
     speedSel.selectedIndex = Number(e.key) - 1;
     return;
   }
@@ -1578,15 +1578,18 @@ function frame(now: number): void {
   startDispatchBtn.disabled = warming; // the shift starts once the roads are loaded
   if (warming) {
     for (let k = 0; k < WARMUP_STEPS_PER_FRAME && sim.time < warmUntil; k++) sim.step(FIXED_DT);
+    sim.traffic.drawAlpha = 1; // no snapshot while fast-forwarding
   } else if (!paused) {
     acc += realDt * Number(speedSel.value);
     let steps = 0;
     while (acc >= FIXED_DT && steps < MAX_STEPS_PER_FRAME) {
+      if (acc < 2 * FIXED_DT || steps === MAX_STEPS_PER_FRAME - 1) sim.traffic.snapshotPoses(); // the frame's last step
       view.addTrips(sim.step(FIXED_DT), now);
       acc -= FIXED_DT;
       steps++;
     }
     if (steps === MAX_STEPS_PER_FRAME) acc = 0; // fell behind; drop time rather than spiral
+    sim.traffic.drawAlpha = acc / FIXED_DT; // how far into the next step to draw the cars
   }
   const drawStart = performance.now();
   perf.simMs = smooth(perf.simMs, drawStart - simStart);

@@ -1822,7 +1822,7 @@ export class View3D {
     this.motionFrame++;
     for (const veh of traffic.vehicles) {
       const kind = veh.trip.kind ?? 'sedan';
-      const p = traffic.pose(veh);
+      const p = traffic.drawPose(veh);
       // A flashing beacon over each unit with its siren on, for the overview; close up, the
       // model's own light bar shows instead.
       this.tmp.position.set(this.wx(p.x), 0.68, this.wz(p.y));
@@ -1871,7 +1871,7 @@ export class View3D {
     // Cars that reached their destination this frame turn off into their lot.
     for (const veh of this.lastVehicles) {
       if (traffic.vehicles.has(veh) || veh.ri !== veh.route.length - 1 || veh.stoppedFor >= 180) continue; // still driving, or removed by the gridlock guard
-      const p = traffic.pose(veh);
+      const p = traffic.drawPose(veh);
       // Turning off the street into a driveway beside it, across the other lane for a left turn.
       const p0 = new THREE.Vector2(p.x, p.y);
       const side = veh.arriveLeft ? -(DRIVEWAY_M + 2 * LANE_OFFSET) : DRIVEWAY_M;
@@ -2103,7 +2103,7 @@ export class View3D {
       this.proofCar.visible = false;
       return;
     }
-    const p = this.sim.traffic.pose(vehicle);
+    const p = this.sim.traffic.drawPose(vehicle);
     this.proofCar.position.set(this.wx(p.x), 0.275, this.wz(p.y)); // just above the road surface
     this.proofCar.rotation.y = -Math.atan2(p.hy, p.hx);
     this.proofCar.scale.setScalar(vehicle.len * WORLD_PER_M);
@@ -2658,7 +2658,7 @@ export class View3D {
     const text = `${this.followLabel} · ${(metres / 1000).toFixed(1)} km left · ETA ${clock(eta)} · ${clock(this.sim.time - veh.departTime)} elapsed`;
     if (this.tags.car.textContent !== text) this.tags.car.textContent = text;
     // Under the car on screen: anchored below the lowest corner of its footprint.
-    const p = traffic.pose(veh);
+    const p = traffic.drawPose(veh);
     const half = veh.len / 2;
     const side = CAR_WIDTH / 2;
     let lowest = -Infinity;
@@ -2881,7 +2881,7 @@ export class View3D {
     let level = 0;
     let stuck = 0;
     for (const v of this.sim.traffic.vehicles) {
-      const p = this.sim.traffic.pose(v);
+      const p = this.sim.traffic.drawPose(v);
       const d2 = (p.x - cx) ** 2 + (p.y - cy) ** 2 + ch * ch;
       if (d2 > 400 * 400) continue;
       level += (0.35 + Math.min(1, v.v / 14)) * (900 / (900 + d2)); // full weight within ~30 m
@@ -3027,7 +3027,7 @@ export class View3D {
     for (const v of this.sim.traffic.vehicles) {
       if (v.trip.kind !== 'bus' || n >= 64) continue;
       const at = this.sim.busLineOf(v.trip);
-      const p = this.sim.traffic.pose(v);
+      const p = this.sim.traffic.drawPose(v);
       this.tmp.position.set(this.wx(p.x), 0, this.wz(p.y));
       // Bigger and higher further away, so every bus stays easy to spot from city zoom.
       const k = THREE.MathUtils.clamp(this.camera.position.distanceTo(this.tmp.position) / 30, 1, 4);
@@ -3052,7 +3052,7 @@ export class View3D {
     let bestD = 14; // m
     for (const v of this.sim.traffic.vehicles) {
       if (!accept(v)) continue;
-      const q = this.sim.traffic.pose(v);
+      const q = this.sim.traffic.drawPose(v);
       const d = Math.hypot(q.x - p.x, q.y - p.y);
       if (d < bestD) [best, bestD] = [v, d];
     }
@@ -3067,7 +3067,7 @@ export class View3D {
     let best: { kind: EmergencyKind; dist: number } | null = null;
     for (const v of this.sim.traffic.vehicles) {
       if (!v.siren) continue;
-      const q = this.sim.traffic.pose(v);
+      const q = this.sim.traffic.drawPose(v);
       const d = Math.hypot(q.x - cx, q.y - cy, ch);
       if (!best || d < best.dist) best = { kind: v.trip.kind as EmergencyKind, dist: d };
     }
@@ -3149,7 +3149,7 @@ export class View3D {
       }
       if (!v.yielding && v.shift === 0) continue;
       // Steering arrow: out to the shoulder while pulling over, back into the lane once clear.
-      const p = traffic.pose(v);
+      const p = traffic.drawPose(v);
       const side = v.yielding ? 1 : -1;
       const ox = p.x - p.hy * v.shift * SHOULDER_M;
       const oy = p.y + p.hx * v.shift * SHOULDER_M;
@@ -3194,7 +3194,7 @@ export class View3D {
         return;
       }
     }
-    const p = this.sim.traffic.pose(this.followVeh);
+    const p = this.sim.traffic.drawPose(this.followVeh);
     const target = new THREE.Vector3(this.wx(p.x), 0.3, this.wz(p.y));
     const behind = Math.atan2(-p.hx, -p.hy); // azimuth of the point behind the car (world x, z)
     const c = this.chase;

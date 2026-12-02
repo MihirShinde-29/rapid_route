@@ -137,8 +137,16 @@ startDispatchBtn.onclick = () => {
   endDispatchBtn.textContent = modeValue === 'sandbox' ? 'End session' : 'End shift';
   $('dispatchMenu').hidden = true;
   $('dispatchActive').hidden = modeValue === 'sandbox';
+  keyTipShown = false;
   if (modeValue === 'sandbox') showSandbox();
-  else tutorial.start();
+  else {
+    // A dispatcher shift shows only what the player needs: the analysis and debug tools stay in
+    // Sandbox (the B key still opens the boids view).
+    document.body.classList.add('dispatcher-shift');
+    showTab(false);
+    if (view.showDesireLines) arcsBtn.click();
+    tutorial.start();
+  }
   syncDispatchPanel();
   updateSidebar();
 };
@@ -1322,12 +1330,18 @@ function districtOf(call: EmergencyCall): string {
   const name = DISTRICTS[sim.district[call.site.zone]];
   return name === 'Downtown' ? name : `${name} side`;
 }
+let keyTipShown = false;
 function selectCall(callId: number, focus: boolean): void {
   const call = dispatch?.calls.find((c) => c.id === callId);
   if (!call) return;
   selectedCallId = call.id;
   selectedUnitId = null;
   selectedEmergencyUnitId = call.assignedUnitId;
+  // Playtesters picked units by hand for a whole shift before finding these keys, so say it once.
+  if (!keyTipShown && dispatch?.mode === 'dispatcher') {
+    keyTipShown = true;
+    setPickHint('Tip: Enter sends the fastest free unit · Tab jumps to the next waiting call', 9000);
+  }
   if (focus) {
     followingEmergency = false;
     view.focusPoint(call.site.door.x, call.site.door.y);

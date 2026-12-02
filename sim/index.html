@@ -259,6 +259,8 @@
       .list li.incident span { display: block; color: var(--text-dim); font-size: 10px; margin-top: 2px; }
       .route-log { margin-top: 8px; padding: 7px 8px; border-left: 2px solid #ffd166; background: var(--panel-2); color: var(--text-dim); font-family: var(--font-mono); font-size: 10px; line-height: 1.45; }
       .route-mechanism { margin-top: 8px; font-size: 10.5px; line-height: 1.45; color: var(--text-dim); }
+      /* Analysis and debug tools are hidden during a dispatcher shift; they stay in Sandbox. */
+      body.dispatcher-shift :is(#probe, #jam, #incidentKind, #incident, #arcs, #boids, .side-tabs, .proof-legend) { display: none; }
       .proof-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
       .proof-item { display: grid; grid-template-columns: 16px 1fr; column-gap: 6px; padding: 6px 8px; background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 4px; }
       .proof-item::before { content: '○'; color: var(--text-faint); font-family: var(--font-mono); }
@@ -362,7 +364,7 @@
           <button role="tab" id="tabTraffic" aria-selected="false">Traffic panels</button>
         </div>
         <section class="panel" id="dispatchPanel" role="tabpanel" aria-labelledby="tabDispatch">
-          <h2>Dispatch Beta</h2>
+          <h2>Dispatch</h2>
           <div id="dispatchMenu">
             <p class="dispatch-instructions">Send ambulances, fire engines and police cars through live traffic. Cars pull over for sirens.</p>
             <ol class="how-to" aria-label="How to play">
@@ -598,7 +600,7 @@
 
     <footer>
       <span>IDM car-following · timed signals and stop signs · gravity OD demand · roads:<span class="key" style="background:#8f6c36"></span>slow<span class="key" style="background:#934234"></span>jammed<span class="key" style="background:#6a2448"></span>closed</span>
-      <span><b style="color:#ffd166">yellow route</b> = proof route when found · live link travel time</span>
+      <span class="proof-legend"><b style="color:#ffd166">yellow route</b> = proof route when found · live link travel time</span>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>

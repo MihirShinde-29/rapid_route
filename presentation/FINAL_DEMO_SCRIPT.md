@@ -28,11 +28,15 @@ Record in three sessions, each set up for its shots, rather than one long take.
 1. Console (F12): `localStorage.removeItem('dispatch.tutorialDone')`, then reload, so the tutorial shows.
 2. Shot 1: before starting, drag to rotate and scroll to zoom over the city for 10 s.
 3. Shot 2: Dispatcher, AM rush, Normal, Clear, then **Start shift** (the page reloads at 7:00).
-4. Shots 3 and 4 in one take: at the chime, click the call in the list (the Enter/Tab tip appears), press **2** for 2×, press **Enter**, then **F** at once to ride along. Stay until cars pull over and a junction is held (about 20 s); **Esc**, then **3** for 5×. A call on the far side of the map from the stations gives a longer ride.
-5. Shot 5: wait for a crash or fire call ("0/2"); click it and press **Enter** twice; show "2/2 arrived".
-6. Shot 6: when a call is off screen, click its arrow at the map edge; the camera moves there.
-7. Shot 7: press **C** to cycle the coverage map, then C until it is off.
-8. Shot 11: press **End shift**; on the call map, hover over 2 or 3 calls.
+4. Shots 3–5 in one take, on a **crash or fire call** (they need two units). If the first calls are medical or crime, send a unit with Enter at 5× and cut that part out; start recording the take at the chime of a crash or fire.
+   1. Click the call in the list (the Enter/Tab tip appears). It shows "0/2".
+   2. Press **2** for 2×.
+   3. Press **Enter** to send the fastest unit. Enter then moves to the most urgent waiting call, so click the crash or fire again and press **Enter** for the second unit.
+   4. Press **F** at once to ride along. Stay until cars pull over and a junction is held (about 20 s).
+   5. **Esc**, click the call, and show "1/2" or "2/2 arrived" as the units reach it. Then **3** for 5×.
+5. Shot 6: when a call is off screen, click its arrow at the map edge; the camera moves there.
+6. Shot 7: press **C** to cycle the coverage map, then C until it is off.
+7. Shot 11: press **End shift**; on the call map, hover over 2 or 3 calls.
 
 Calls are random. If a two-unit or off-screen call is slow to come, record it in Session B instead.
 
@@ -50,7 +54,7 @@ In the same Sandbox, zoom in on a busy street. Press **W** for rain (umbrellas, 
 
 **Joining the clips**
 
-Open Clipchamp (built into Windows 11), drag in the clips, and order them A1, A2, A3–4, A5–A7, B8, C9, B10, A11. Trim each to the shot list lengths, speed slow parts 2–4× (right-click, Speed), and export at 1080p. Give the voice-over live during the talk.
+Open Clipchamp (built into Windows 11), drag in the clips, and order them A1, A2, A3–5, A6, A7, B8, C9, B10, A11. Trim each to the shot list lengths, speed slow parts 2–4× (right-click, Speed), and export at 1080p. Give the voice-over live during the talk.
 
 ## Shot list
 
@@ -58,8 +62,7 @@ Open Clipchamp (built into Windows 11), drag in the clips, and order them A1, A2
 |---|---|---|---|
 | 1 | 10 s | The city from above at the AM rush, traffic moving | "This is Dispatch: a city with live traffic, and you run its emergency dispatch centre." |
 | 2 | 15 s | Shift menu: mode, shift, difficulty, weather; press Start shift | "You pick the shift, the difficulty and the weather." |
-| 3–4 | 35 s | A call comes in with a chime; click it; the unit list sorted by arrival time; 2×, Enter, then F to ride along; cars pulling over ahead | "Calls come in live. The fastest free unit is at the top, and Enter sends it. With the siren on, traffic pulls over and junctions are held for the unit." (Leads into challenge 1.) |
-| 5 | 15 s | A crash or fire call showing "1/2 arrived"; send the second unit | "Crashes and fires need two units." |
+| 3–5 | 50 s | A crash or fire call comes in with a chime; click it ("0/2"); the unit list sorted by arrival time; 2×, Enter, click the call again, Enter, then F to ride along; cars pulling over ahead; back to the call showing the units arriving | "Calls come in live. The fastest free unit is at the top, and Enter sends it. Crashes and fires need two units, so I send a second one the same way. With the siren on, traffic pulls over and junctions are held for the unit." (Leads into challenge 1.) |
 | 6 | 10 s | An off-screen call: the edge arrow; click it; the camera moves there | "Calls off screen are never lost." |
 | 7 | 10 s | Coverage map (C) | "The coverage map shows where your units can reach in time." |
 | 8 | 20 s | Dusk into night: lanterns coming on one by one, people walking, parked cars | "The city runs on its own: people and parked cars follow the time of day, and the street lights come on at dusk." |

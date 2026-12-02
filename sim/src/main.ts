@@ -1182,6 +1182,15 @@ function syncDispatchPanel(): void {
   setChildren($('dispatchUnits'), unitRows);
 }
 
+// The Tools drop-down closes once a tool is used, and on a click anywhere outside it.
+const toolsMenu = $('toolsMenu') as HTMLDetailsElement;
+toolsMenu.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('.tools-menu button')) toolsMenu.open = false;
+});
+document.addEventListener('pointerdown', (e) => {
+  if (toolsMenu.open && !toolsMenu.contains(e.target as Node)) toolsMenu.open = false;
+});
+
 // Sidebar tabs: the dispatch panel, or the traffic panels from the A3 build.
 const trafficPanels = [...document.querySelectorAll<HTMLElement>('aside > section.panel:not(#dispatchPanel)')];
 const tabDispatch = $('tabDispatch');

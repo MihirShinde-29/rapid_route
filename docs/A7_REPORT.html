@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapid Route — Assignment 7 Engineering Retrospective</title>
+  <style>
+    @page {
+      size: Letter;
+      margin: 0.55in 0.62in 0.62in;
+      @bottom-right {
+        content: "RAPID ROUTE  ·  PAGE " counter(page) " OF " counter(pages);
+        color: #64748b;
+        font: 7.5pt Arial, sans-serif;
+      }
+    }
+    :root {
+      --navy: #101c2b;
+      --blue: #176f9e;
+      --cyan: #31b5c8;
+      --gold: #d29a32;
+      --ink: #1d2937;
+      --muted: #526273;
+      --line: #d6e0e8;
+      --wash: #f0f5f8;
+      --green: #237b63;
+      --amber: #92610d;
+      --red: #a84747;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      color: var(--ink);
+      font: 9pt/1.35 "Segoe UI", Arial, sans-serif;
+      background: #e8eef2;
+    }
+    .page {
+      position: relative;
+      width: 7.26in;
+      min-height: 9.82in;
+      margin: 18px auto;
+      padding: 0.28in 0.32in 0.42in;
+      background: #fff;
+      box-shadow: 0 3px 18px #12253a1a;
+      break-after: page;
+      page-break-after: always;
+    }
+    .page:last-child { break-after: auto; page-break-after: auto; }
+    .masthead {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 3px solid var(--cyan);
+    }
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--blue);
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; color: var(--navy); font-size: 22pt; line-height: 1.05; }
+    h2 { margin: 13px 0 6px; color: var(--navy); font-size: 13pt; line-height: 1.1; }
+    h3 { margin: 8px 0 3px; color: var(--blue); font-size: 9.5pt; }
+    p { margin: 4px 0 7px; }
+    a { color: #075e93; text-decoration: underline; overflow-wrap: anywhere; }
+    .meta { margin-top: 5px; color: var(--muted); font-size: 8.2pt; }
+    .tag {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      border: 1px solid #d5a846;
+      border-radius: 3px;
+      color: #6b4a0b;
+      background: #fff7e2;
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .lead { color: #34495c; font-size: 10pt; line-height: 1.42; }
+    .pillars, .grid-2, .metrics, .links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .pillar, .card, .metric, .callout {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 7px 9px;
+      background: #fff;
+    }
+    .pillar { border-left: 3px solid var(--cyan); }
+    .pillar strong, .card strong { color: var(--navy); }
+    .pillar span, .small { color: var(--muted); font-size: 8pt; }
+    .achievement-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 7px;
+      margin: 6px 0 8px;
+      padding: 0;
+      list-style: none;
+    }
+    .achievement-list li {
+      padding: 5px 7px;
+      border-left: 2px solid var(--gold);
+      background: var(--wash);
+      break-inside: avoid;
+    }
+    .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 8px 0; }
+    .metric { padding: 8px; text-align: center; background: var(--navy); border-color: var(--navy); }
+    .metric b { display: block; color: #fff; font-size: 17pt; line-height: 1.05; }
+    .metric span { color: #c9d9e8; font-size: 7.4pt; }
+    .status { border-left: 3px solid var(--green); background: #eef7f3; }
+    .warning { border-left: 3px solid var(--gold); background: #fff8e9; }
+    .limitation { border-left: 3px solid var(--red); background: #fbf1f0; }
+    .callout { margin: 7px 0; padding: 7px 9px; }
+    .callout strong { color: var(--navy); }
+    .label {
+      display: inline-block;
+      margin-right: 4px;
+      color: var(--blue);
+      font-size: 7pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 8pt; line-height: 1.28; }
+    th, td { padding: 5px 6px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
+    th { color: #fff; background: var(--navy); font-size: 7.5pt; letter-spacing: 0.04em; }
+    td:first-child { width: 32%; font-weight: 600; color: var(--navy); }
+    .feedback-table td:nth-child(2) { width: 39%; }
+    .feedback-table td:last-child { width: 29%; }
+    .status-text { color: var(--green); font-weight: 700; }
+    .partial { color: var(--amber); font-weight: 700; }
+    .known { color: var(--red); font-weight: 700; }
+    ul.compact { margin: 4px 0 7px; padding-left: 17px; }
+    ul.compact li { margin: 2px 0; }
+    .section-kicker { color: var(--blue); font-weight: 700; }
+    .source-note { color: var(--muted); font-size: 7.5pt; }
+    .link-card {
+      display: block;
+      min-height: 54px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 8px 10px;
+      background: var(--wash);
+      text-decoration: none;
+    }
+    .link-card b { display: block; margin-bottom: 3px; color: var(--navy); }
+    .link-card span { font-size: 8pt; }
+    .video-placeholder {
+      display: inline-block;
+      padding: 6px 8px;
+      border: 1px dashed #9aa8b5;
+      border-radius: 3px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .footer-note {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 7.5pt;
+    }
+    @media print {
+      body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+      a { color: #075e93; }
+    }
+  </style>
+</head>
+<body>
+  <section class="page" id="overview">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Group Rapid Route · CS 549 · Assignment 7</p>
+        <h1>Engineering Retrospective</h1>
+        <p class="meta">Dispatch: a 3D traffic and emergency-response simulation · December 2026</p>
+      </div>
+      <span class="tag">Final release</span>
+    </header>
+
+    <h2>1. Project overview</h2>
+    <p class="lead"><b>Dispatch</b> models a changing city network, everyday trips and emergency response in a browser-based 3D environment. Players can direct units in Dispatcher mode or observe and experiment in Sandbox.</p>
+    <div class="pillars">
+      <div class="pillar"><strong>Pathfinding and Navigation</strong><br><span>Find effective routes as link travel costs change, then make those choices visible through trips, incident detours and unit ETAs.</span></div>
+      <div class="pillar"><strong>Swarm and Boids Modeling</strong><br><span>Local traffic responses make room for emergency vehicles, while junction right-of-way is pre-empted along their path.</span></div>
+    </div>
+
+    <h3>Engineering achievements</h3>
+    <ul class="achievement-list">
+      <li><b>Live-cost A* routing:</b> routes use observed link speeds, not distance alone.</li>
+      <li><b>OD-based demand:</b> a time-of-day gravity model generates trips between city zones.</li>
+      <li><b>Incident response:</b> traffic can reroute around closures and growing queues.</li>
+      <li><b>Emergency dispatch:</b> units are selected and assigned using live ETA estimates.</li>
+      <li><b>Cooperative traffic:</b> vehicles yield and junction approaches can be held for units.</li>
+      <li><b>3D city:</b> detailed vehicle models, day/night lighting, buses, parked cars and incident scenes; a manual low-quality setting and classic-model fallback provide rendering alternatives.</li>
+    </ul>
+    <div class="callout limitation">
+      <strong>Scope note.</strong> Dynamic weather and pedestrians appeared in earlier plans but are not present in the inspected release; they are not claimed as delivered features. “Street life” here refers to implemented traffic such as buses and parked vehicles.
+    </div>
+
+    <h2>2. Final release and stability</h2>
+    <div class="metrics">
+      <div class="metric"><b>15</b><span>test files passed</span></div>
+      <div class="metric"><b>82</b><span>tests passed</span></div>
+      <div class="metric"><b>0</b><span>unhandled test errors</span></div>
+    </div>
+    <div class="grid-2">
+      <div class="callout status"><strong>Build checks passed.</strong><br>TypeScript type-check and Vite production build completed successfully.</div>
+      <div class="callout status"><strong>WebGL deployment.</strong><br>The Vite site is published through GitHub Pages; the repository workflow tests and builds before deployment.</div>
+    </div>
+    <p class="callout warning"><strong>Known optimization limitation.</strong> Vite still warns that the minified production JavaScript chunk exceeds its 500 kB advisory threshold. It is a non-blocking bundle-size warning, not a build failure.</p>
+    <p class="source-note">Release verification: <code>cd sim &amp;&amp; npm test &amp;&amp; npm run build</code>. References: <a href="https://github.com/MihirShinde-29/rapid_route/blob/main/README.md">README</a> · <a href="https://github.com/MihirShinde-29/rapid_route/blob/main/.github/workflows/pages.yml">Pages workflow</a>.</p>
+  </section>
+
+  <section class="page" id="playtest">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Assignment 7 · Evidence and response</p>
+        <h1>Playtest feedback</h1>
+        <p class="meta">A6 user-study findings supplied for this retrospective</p>
+      </div>
+      <span class="tag">5 playtesters</span>
+    </header>
+
+    <h2>3. Playtest feedback and resolution</h2>
+    <p>The controls averaged <b>7.8/10</b>, and all five playtesters noticed cars yielding to emergency units. Feedback also exposed places where the interface and visuals still need clearer communication.</p>
+    <table class="feedback-table">
+      <thead><tr><th>Finding</th><th>Response in the release</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Confusion about Enter, Tab and following units</td>
+          <td>How-to/help text explains Enter to assign the fastest suitable unit, Tab to move among calls and the available ride-along controls.</td>
+          <td class="status-text">Documented in UI</td>
+        </tr>
+        <tr>
+          <td>Mixed toolbar and analysis/debug controls made Dispatcher less focused</td>
+          <td>Traffic analysis is placed in its own sidebar tab. It remains available rather than being removed from the product.</td>
+          <td class="partial">Reduced clutter; toolbar still mixes actions</td>
+        </tr>
+        <tr>
+          <td>One user found camera pan/orbit behavior confusing</td>
+          <td>Help text labels drag, scroll and pan gestures.</td>
+          <td class="known">Gesture behavior itself remains a limitation</td>
+        </tr>
+        <tr>
+          <td>One user noticed possible stutter at 300×</td>
+          <td>Call-marker projection/UI updates are throttled and avoid redundant transform writes. The simulation step and results are unchanged.</td>
+          <td class="partial">No interactive 300× browser measurement was available; high-speed rendering may still stutter</td>
+        </tr>
+        <tr>
+          <td>One user saw regular traffic come close to emergency units</td>
+          <td>Existing tests verify traffic invariants and yielding behavior; no Boids-rule changes were made for this report.</td>
+          <td class="known">Visual clearance is not fully validated by those model-level tests</td>
+        </tr>
+        <tr>
+          <td>Users needed clearer call outcome feedback</td>
+          <td>Recent resolved calls show seconds under/over target; the end-of-shift chart and table compare each response with its target.</td>
+          <td class="status-text">Implemented</td>
+        </tr>
+        <tr>
+          <td>Users needed to follow an emergency vehicle in motion</td>
+          <td>Ride-along is available from the map and unit list when a valid vehicle trip exists, including travel to scene, hospital and return.</td>
+          <td class="status-text">Implemented</td>
+        </tr>
+        <tr>
+          <td>Calls outside the camera view were hard to locate</td>
+          <td>Waiting calls use edge arrows positioned wholly within the map overlay.</td>
+          <td class="status-text">Implemented</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout warning">
+      <strong>Graphics fallback clarification.</strong> The player can switch between high and low graphics, and the renderer falls back to classic vehicle models if model assets fail to load. Quality is not automatically reduced in response to measured frame rate.
+    </div>
+    <p class="source-note">The A6 report and playtest kit were not present in this checkout. The findings above are the study summary provided in the assignment request; they are not independently re-counted from raw participant records.</p>
+  </section>
+
+  <section class="page" id="engineering">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Assignment 7 · Design reflection</p>
+        <h1>Technical post-mortem</h1>
+        <p class="meta">What made the two pillars difficult to integrate</p>
+      </div>
+      <span class="tag">Engineering</span>
+    </header>
+
+    <h2>4. Technical post-mortem</h2>
+    <div class="card">
+      <h3>Live-cost routing is a moving target</h3>
+      <p>A* is straightforward when link costs are fixed; traffic makes each link’s estimated travel time change as queues form and clear. Recomputing too aggressively costs CPU and can make a vehicle switch between similarly attractive routes. The implementation uses measured link speeds and a finite rerouting cadence with a minimum improvement margin. This trades immediate optimality for stable, bounded replanning.</p>
+    </div>
+    <div class="card">
+      <h3>Emergency units are not ordinary trips</h3>
+      <p>Emergency vehicles need siren-aware ETAs, different left-turn assumptions, priority at junctions and a response to traffic ahead. A route that is fast for an ordinary car may not predict a siren run; the unit planner therefore evaluates its own movement costs. On the street, yielding lets units pass traffic that has moved aside rather than simply changing the route.</p>
+    </div>
+    <div class="card">
+      <h3>Yielding and junction pre-emption</h3>
+      <p>Traffic ahead of a unit on its route is marked to pull toward the shoulder, wait there while the unit passes, then merge back. A unit’s approaching junctions are held for its movement, with existing traffic allowed to clear according to right-of-way rules. The shoulder move is an approximate lateral offset in a one-lane-per-direction model, not a separately simulated shoulder lane.</p>
+    </div>
+    <div class="card">
+      <h3>Rendering at city scale</h3>
+      <p>Repeated vehicles and their lights use shared geometry and instanced meshes; static scenery is batched or instanced where practical. The high/low setting can replace detailed vehicle models with classic geometry, and failed model loading keeps the classic models available. This controls repeated draw work without creating a separate mesh for each car.</p>
+    </div>
+    <div class="card">
+      <h3>Simulation and rendering stay separate</h3>
+      <p>The simulation core has no DOM dependency and is exercised headlessly. Rendering reads simulation state and owns camera, Three.js objects and screen overlays. This boundary supports deterministic tests for demand, routing, dispatch and traffic without requiring a browser or allowing visual updates to change simulation outcomes.</p>
+    </div>
+    <div class="callout limitation">
+      <strong>Trade-offs and remaining limits.</strong> Shoulder movement is approximate; route updates are periodic and margin-gated rather than globally optimal every frame; the current road model has one lane per direction; and the production bundle remains larger than Vite’s advisory target. Tests establish model invariants, not every visual collision from every camera angle.
+    </div>
+    <p class="source-note">Implementation references: <a href="https://github.com/MihirShinde-29/rapid_route/blob/main/sim/src/routing/router.ts">A* router</a> · <a href="https://github.com/MihirShinde-29/rapid_route/blob/main/sim/src/sim.ts">simulation and rerouting</a> · <a href="https://github.com/MihirShinde-29/rapid_route/blob/main/sim/src/traffic/traffic.ts">traffic yielding</a> · <a href="https://github.com/MihirShinde-29/rapid_route/blob/main/sim/src/render3d/view3d.ts">3D rendering</a>.</p>
+  </section>
+
+  <section class="page" id="ai-links">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Assignment 7 · Process and handoff</p>
+        <h1>Tools and final links</h1>
+        <p class="meta">AI assistance, verification and the public release</p>
+      </div>
+      <span class="tag">Retrospective</span>
+    </header>
+
+    <h2>5. AI tool evaluation</h2>
+    <p>AI tools helped with scaffolding, test-generation ideas, UI wording, documentation drafts and debugging suggestions. They made it faster to explore alternatives and fill in routine work, but generated code still needed direct engineering review.</p>
+    <p>Some generated changes introduced regressions, merge conflicts, undefined variables or failing tests. The reliable workflow was to inspect the diff, run the focused and full tests, check the interface, and validate the production build. Passing tests alone did not establish that the camera, layout or visual spacing felt right.</p>
+    <div class="callout status">
+      <strong>Assessment.</strong> AI accelerated iteration; it did not replace engineering judgment, integration work or responsibility for the final behavior.
+    </div>
+
+    <h2>6. Final links</h2>
+    <div class="links">
+      <a class="link-card" href="https://mihirshinde-29.github.io/rapid_route/">
+        <b>Live build</b><span>GitHub Pages WebGL site</span>
+      </a>
+      <a class="link-card" href="https://github.com/MihirShinde-29/rapid_route">
+        <b>GitHub repository</b><span>Source, tests and deployment workflow</span>
+      </a>
+    </div>
+    <p style="margin-top:10px"><b>Final demo video:</b><br><a class="video-placeholder" id="video-link-placeholder" href="#video-link-placeholder">[INSERT FINAL VIDEO LINK]</a></p>
+
+    <h2>Project references</h2>
+    <ul class="compact">
+      <li><a href="https://github.com/MihirShinde-29/rapid_route/blob/main/README.md">README and run instructions</a></li>
+      <li><a href="https://github.com/MihirShinde-29/rapid_route/blob/main/docs/A4_RELEASE_NOTES.md">A4 release notes and earlier stability evidence</a></li>
+      <li><a href="https://github.com/MihirShinde-29/rapid_route/blob/main/docs/A4_REPORT.html">A4 report and known issues</a></li>
+      <li><a href="https://github.com/MihirShinde-29/rapid_route/blob/main/sim/package.json">Simulation package scripts</a></li>
+    </ul>
+    <div class="callout limitation">
+      <strong>Records unavailable in this checkout.</strong> <code>docs/A5_REPORT.html</code>, <code>docs/A6_REPORT.html</code>, <code>docs/A6_PLAYTEST_KIT.md</code> and <code>presentation/FINAL_DEMO_SCRIPT.md</code> were absent. This report does not invent their contents: A6 findings are attributed to the user-provided summary, and release claims are limited to the inspected repository and the stated final test/build results.
+    </div>
+    <p class="footer-note">Rapid Route · Assignment 7 Engineering Retrospective · Live project: Mihir Shinde-29 / rapid_route</p>
+  </section>
+</body>
+</html>

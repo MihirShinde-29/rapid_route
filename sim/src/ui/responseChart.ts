@@ -81,4 +81,10 @@ export function formatMinutes(s: number): string {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }
 
+export function targetComparison(responseTime: number, targetResponseTime: number): string {
+  return responseTime <= targetResponseTime
+    ? `${Math.round(targetResponseTime - responseTime)} s under target`
+    : `${Math.round(responseTime - targetResponseTime)} s over target`;
+}
+
 export const CHART_COLORS = { GOOD, OVER, MISSED };

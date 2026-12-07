@@ -7,8 +7,9 @@ import { formatClock, periodAt, HOUR, type Period } from './core/time';
 import type { ZoneType } from './demand/zones';
 import { VEHICLE_KINDS, VEHICLE_SPECS, type EmergencyKind, type VehicleKind } from './traffic/vehicleTypes';
 import { DispatchCenter, sortCallsByPriority, type CallKind, type DispatchMode, type EmergencyCall } from './dispatch/dispatch';
-import { responseChart, formatMinutes } from './ui/responseChart';
+import { responseChart, formatMinutes, targetComparison } from './ui/responseChart';
 import { callMap } from './ui/callMap';
+import { callArrowPosition } from './ui/callMarkers';
 import { SirenAudio } from './render3d/sirenAudio';
 import { callIcon } from './ui/icons';
 import { Tutorial } from './ui/tutorial';
@@ -465,7 +466,7 @@ function rideAlong(tripId: number): void {
   const name = unit ? `${kind.toUpperCase()} ${unit.id + 1}` : kind.toUpperCase();
   if (unit) {
     selectedEmergencyUnitId = unit.id;
-    followingEmergency = unit.state === 'en_route';
+    followingEmergency = true;
     view.setEmergencyRoute(dispatch?.unitTravel(unit.id)?.route ?? null);
     lastSent = unit.id;
   } else {
@@ -481,7 +482,7 @@ view.onFollowEnd = (tripId) => {
   if (followingEmergency) {
     followingEmergency = false;
     selectedEmergencyUnitId = null;
-    setPickHint('Emergency unit arrived at the call', 3000);
+    setPickHint('Emergency unit reached its destination', 3000);
   } else {
     setPickHint(tripId === sim.probeDecision?.tripId ? 'Probe car arrived' : 'Arrived', 3000);
   }
@@ -992,10 +993,12 @@ function nextWaitingCall(): number | null {
 function followEmergencyUnit(unitId: number): void {
   const info = dispatch?.unitTravel(unitId);
   if (!info) return;
+  const unit = dispatch?.units[unitId];
+  if (!unit) return;
   selectedEmergencyUnitId = unitId;
   followingEmergency = true;
   view.setEmergencyRoute(info.route);
-  view.follow(info.tripId);
+  view.follow(info.tripId, `${unit.kind.toUpperCase()} ${unit.id + 1}`);
   setPickHint(`Following emergency unit to ${info.destination.address}`);
 }
 
@@ -1019,7 +1022,7 @@ function syncDispatchPanel(): void {
       return `waiting for ${missing.join(' + ')} · ${Math.max(0, Math.ceil((call.expiresAt - sim.time) / 60))} min left`;
     }
     if (call.state === 'missed') return 'missed';
-    if (call.state === 'resolved') return `done · reached in ${formatMinutes(call.responseTime ?? 0)}`;
+    if (call.state === 'resolved') return `done · reached in ${formatMinutes(call.responseTime ?? 0)} · ${targetComparison(call.responseTime ?? 0, call.targetResponseTime)}`;
     const arrived = call.arrivedUnitIds.length;
     const progress = `${arrived}/${call.needs.length} arrived`;
     return missing.length > 0 ? `needs ${missing.join(' + ')} · ${progress}` : `all units assigned · ${progress}`;
@@ -1078,7 +1081,9 @@ function syncDispatchPanel(): void {
     ?? dispatch.units.find((unit) => unit.state === 'en_route');
   const statusTravel = statusUnit ? dispatch.unitTravel(statusUnit.id) : null;
   $('dispatchTravelStatus').textContent = statusUnit && statusTravel
-    ? `${statusUnit.kind[0].toUpperCase()}${statusUnit.kind.slice(1)} ${statusUnit.id + 1} en route to ${statusTravel.destination.address} — ETA ${Math.ceil(statusTravel.eta)} s`
+    ? `${statusUnit.kind[0].toUpperCase()}${statusUnit.kind.slice(1)} ${statusUnit.id + 1} ${statusUnit.state.replace('_', ' ')} to ${statusTravel.destination.address} — ETA ${Math.ceil(statusTravel.eta)} s`
+    : statusUnit?.state === 'on_scene'
+      ? `${statusUnit.kind[0].toUpperCase()}${statusUnit.kind.slice(1)} ${statusUnit.id + 1} on scene at ${statusUnit.location.address}`
     : 'No emergency units currently en route.';
   view.setEmergencyRoute(selectedEmergencyTravel?.route ?? null);
   if (selectedCall && needsUnitAssignment(selectedCall)) {
@@ -1173,7 +1178,7 @@ function syncDispatchPanel(): void {
     }
     const follow = document.createElement('button');
     follow.textContent = 'Follow';
-    follow.disabled = unit.state !== 'en_route';
+    follow.disabled = center.unitTravel(unit.id) === null;
     follow.setAttribute('aria-label', `Follow ${unit.kind} ${unit.id + 1}`);
     follow.onclick = () => followEmergencyUnit(unit.id);
     li.append(follow);
@@ -1335,6 +1340,8 @@ function showResult(center: DispatchCenter, outcome: string): void {
 const CALL_LABEL: Record<EmergencyCall['kind'], string> = { medical: 'Medical', fire: 'Fire', crime: 'Crime', crash: 'Crash' };
 const ALERT_MS = 6000;
 const MAX_ALERTS = 3;
+const MARKER_REFRESH_MS = 50;
+let lastMarkerSync = -Infinity;
 function districtOf(call: EmergencyCall): string {
   const name = DISTRICTS[sim.district[call.site.zone]];
   return name === 'Downtown' ? name : `${name} side`;
@@ -1357,17 +1364,26 @@ function selectCall(callId: number, focus: boolean): void {
   }
   syncDispatchPanel();
 }
-function showAlert(call: EmergencyCall, missed: boolean): void {
+function showAlert(call: EmergencyCall, status: 'new' | 'missed' | 'resolved'): void {
   const box = $('callAlerts');
   const alert = document.createElement('button');
-  alert.className = missed ? 'call-alert missed' : 'call-alert';
+  alert.className = `call-alert${status === 'missed' ? ' missed' : status === 'resolved' ? ' resolved' : ''}`;
   const head = document.createElement('b');
-  head.append(callIcon(call.kind, 13), ` ${missed ? `Missed: ${CALL_LABEL[call.kind].toLowerCase()} call` : `${CALL_LABEL[call.kind]} call · ${districtOf(call)}`}`);
+  const title = status === 'missed'
+    ? `Missed: ${CALL_LABEL[call.kind].toLowerCase()} call`
+    : status === 'resolved'
+      ? `Resolved: ${CALL_LABEL[call.kind].toLowerCase()} call`
+      : `${CALL_LABEL[call.kind]} call · ${districtOf(call)}`;
+  head.append(callIcon(call.kind, 13), ` ${title}`);
   const body = document.createElement('span');
-  body.textContent = missed ? `${call.site.address} · no unit got there in time` : `${call.site.address} · click to show`;
+  body.textContent = status === 'missed'
+    ? `${call.site.address} · missed`
+    : status === 'resolved'
+      ? `${call.site.address} · ${targetComparison(call.responseTime ?? 0, call.targetResponseTime)}`
+      : `${call.site.address} · click to show`;
   alert.append(head, body);
   alert.onclick = () => {
-    if (!missed) selectCall(call.id, true);
+    if (status === 'new') selectCall(call.id, true);
     alert.remove();
   };
   box.prepend(alert);
@@ -1391,19 +1407,23 @@ function handleDispatchEvents(): void {
     }
     if (!call) continue;
     if (e.type === 'call' && dispatch.mode === 'dispatcher') {
-      showAlert(call, false);
+      showAlert(call, 'new');
       chime = true;
     } else if (e.type === 'missed') {
-      showAlert(call, true);
+      showAlert(call, 'missed');
       alarm = true;
+    } else if (e.type === 'resolved') {
+      showAlert(call, 'resolved');
     }
   }
   if (alarm) sirens.alarm();
   else if (chime) sirens.chime();
 }
 const markers = new Map<number, HTMLButtonElement>();
-const EDGE_PX = 22;
 function syncCallMarkers(): void {
+  const now = performance.now();
+  if (now - lastMarkerSync < MARKER_REFRESH_MS) return;
+  lastMarkerSync = now;
   const layer = $('callMarkers');
   const open = dispatch && dispatch.ended === null && dispatch.mode === 'dispatcher' ? dispatch.calls.filter((c) => c.state !== 'resolved' && c.state !== 'missed') : [];
   const w = layer.clientWidth;
@@ -1428,19 +1448,23 @@ function syncCallMarkers(): void {
       set(el, 'className', `call-pin severity-${call.severity}${waiting ? '' : ' assigned'}${selectedCallId === call.id ? ' selected' : ''}`);
       const markerText = `${CALL_LABEL[call.kind]} · ${call.severity.toUpperCase()}`;
       if (label.textContent !== markerText) label.textContent = markerText;
-      label.style.transform = '';
-      el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
+      if (label.style.transform) label.style.transform = '';
+      const transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
+      if (el.style.transform !== transform) el.style.transform = transform;
       el.hidden = false;
     } else if (waiting) {
       // On the edge, on the line from the middle of the map towards the call.
-      let dx = p.x - w / 2;
-      let dy = p.y - h / 2;
-      if (!p.ahead) [dx, dy] = [-dx, -dy];
-      const scale = Math.min((w / 2 - EDGE_PX) / Math.max(1e-6, Math.abs(dx)), (h / 2 - EDGE_PX) / Math.max(1e-6, Math.abs(dy)));
+      const arrow = callArrowPosition(p, w, h);
+      if (!arrow) {
+        el.hidden = true;
+        continue;
+      }
       set(el, 'className', `call-arrow severity-${call.severity}`);
       if (label.textContent !== '➜') label.textContent = '➜';
-      label.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;
-      el.style.transform = `translate(${(w / 2 + dx * scale).toFixed(1)}px, ${(h / 2 + dy * scale).toFixed(1)}px)`;
+      const labelTransform = `rotate(${arrow.rotation.toFixed(3)}rad)`;
+      const transform = `translate(${arrow.x.toFixed(1)}px, ${arrow.y.toFixed(1)}px)`;
+      if (label.style.transform !== labelTransform) label.style.transform = labelTransform;
+      if (el.style.transform !== transform) el.style.transform = transform;
       el.hidden = false;
     } else {
       el.hidden = true;

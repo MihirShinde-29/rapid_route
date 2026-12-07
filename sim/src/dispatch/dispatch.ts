@@ -320,15 +320,22 @@ export class DispatchCenter {
 
   unitTravel(unitId: number): UnitTravelInfo | null {
     const unit = this.units.find((item) => item.id === unitId);
-    if (!unit || unit.state !== 'en_route' || unit.tripId === null || unit.callId === null) return null;
-    const call = this.calls.find((item) => item.id === unit.callId);
-    if (!call) return null;
+    if (!unit || unit.tripId === null) return null;
     const vehicle = this.sim.traffic.vehicleOf(unit.tripId);
-    const plan = this.sim.planUnitTrip(vehicle ?? unit.location, call.site);
+    if (!vehicle && !this.sim.traffic.isWaiting(unit.tripId)) return null;
+    const destination = unit.state === 'returning'
+      ? unit.station.site
+      : unit.state === 'to_hospital'
+        ? this.hospitalOf.get(unit.id)
+        : unit.state === 'en_route' || unit.state === 'on_scene'
+          ? this.calls.find((item) => item.id === unit.callId)?.site
+          : undefined;
+    if (!destination) return null;
+    const plan = this.sim.planUnitTrip(vehicle ?? unit.location, destination);
     return {
       tripId: unit.tripId,
-      origin: unit.station.site,
-      destination: call.site,
+      origin: unit.location,
+      destination,
       eta: plan.unitEta,
       route: vehicle ? vehicle.route.slice(vehicle.ri) : plan.route,
     };

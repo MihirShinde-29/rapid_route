@@ -190,6 +190,7 @@ describe('dispatch', () => {
     expect(call.responseTime).toBeGreaterThanOrEqual(0);
     const unit = center.units[unitId];
     expect(unit.state).toBe('on_scene');
+    expect(center.unitTravel(unitId)).toBeNull();
 
     for (let step = 0; step < 6 * 60 * 10 && call.state !== 'resolved'; step++) sim.step();
     expect(call.state).toBe('resolved');
@@ -198,6 +199,7 @@ describe('dispatch', () => {
     expect(center.score.points).toBeGreaterThan(0);
     // A medical call: the ambulance takes the patient to hospital before it is free again.
     expect(unit.state).toBe('to_hospital');
+    expect(center.unitTravel(unitId)?.destination.kind).toBe('hospital');
     for (let step = 0; step < 40 * 60 * 10 && unit.state !== 'idle'; step++) sim.step();
     expect(unit.state).toBe('idle');
   });
@@ -222,6 +224,24 @@ describe('dispatch', () => {
     expect(unit.state).toBe('idle');
     expect(unit.location).toBe(unit.station.site);
     expect(center.isFree(unit)).toBe(true);
+  });
+
+  it('exposes the destination and active trip for a unit returning to its station', () => {
+    const sim = quietSimulation();
+    const center = new DispatchCenter(sim, { mode: 'dispatcher', callsPerHour: 0 });
+    const call = center.createCall('crime', nonStationSite(sim));
+    const unitId = center.candidates(call.id)[0].unitId;
+    const unit = center.units[unitId];
+    expect(center.assign(call.id, unitId)).toBe(true);
+
+    for (let step = 0; step < 30 * 60 * 10 && unit.state !== 'returning'; step++) sim.step();
+
+    expect(call.state).toBe('resolved');
+    expect(unit.state).toBe('returning');
+    const travel = center.unitTravel(unitId);
+    expect(travel?.tripId).toBe(unit.tripId);
+    expect(travel?.destination).toBe(unit.station.site);
+    expect(travel?.route.length).toBeGreaterThan(0);
   });
 
   it('resolves a crash only after police and ambulance arrive', () => {

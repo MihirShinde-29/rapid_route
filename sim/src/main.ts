@@ -89,7 +89,7 @@ startDispatchBtn.onclick = () => {
   // Random accidents are per sim hour at peak demand, fewer when the roads are quiet.
   const difficulties: Record<string, { callsPerHour: number; missedLimit: number; unitCounts?: Partial<Record<EmergencyKind, number>>; accidentsPerHour: number }> = {
     easy: { callsPerHour: 12, missedLimit: 4, unitCounts: { ambulance: 3 }, accidentsPerHour: 0.7 },
-    normal: { callsPerHour: 20, missedLimit: 3, accidentsPerHour: 1 },
+    normal: { callsPerHour: 24, missedLimit: 3, accidentsPerHour: 1.3 },
     hard: { callsPerHour: 30, missedLimit: 2, unitCounts: { police: 1 }, accidentsPerHour: 1.5 },
   };
   const shift = shifts[shiftSelect.value];
